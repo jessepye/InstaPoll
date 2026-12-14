@@ -1,0 +1,14 @@
+{
+  "name": "@instapoll/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "What the browser and the realtime service agree on: the poll model, the wire protocol and its validation, and how votes are counted.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p ."
+  }
+}
