@@ -10,6 +10,7 @@
     <meta name="theme-color" content="#131217" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="InstaPoll" />
     <meta property="og:title" content="InstaPoll: ask the room" />
@@ -20,13 +21,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="InstaPoll: a live poll with its results" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script>
-      // The saved theme, before the first paint (no flash of the wrong one).
-      try {
-        var t = JSON.parse(localStorage.getItem('instapoll.theme'))
-        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t
-      } catch (e) {}
-    </script>
+    <script src="/theme.js"></script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,139 +1,90 @@
 # InstaPoll
 
-InstaPoll is a real-time polling application designed for teams and communities to quickly create, share, and participate in polls with instant results.
+**Ask the room.** Make a poll in seconds, share a link or QR code, and watch the answers
+arrive live on every screen. No sign-up.
 
-## Core Features
+Live at **[instapoll.online](https://instapoll.online)**.
 
-* **Easy Poll Creation:** Intuitive interface for setting up polls quickly.
-* **Ranked Choice Voting:** Allows users to rank preferences, providing more nuanced results than standard multiple-choice voting.
-* **Real-Time Results:** Votes are tallied and displayed dynamically (planned feature).
-* **User Accounts:** (Planned) Associate polls with creators and manage user profiles.
+- **Three ways to vote:** pick one, pick any (approval), or rank the choices. Ranked polls
+  are counted by instant runoff, and the results replay the count round by round, saying
+  in words who was dropped and why.
+- **Live:** votes, counts and how many people are here update on every screen within a
+  moment. Votes cast offline are sent when the connection comes back.
+- **Share and present:** a short link, a poll code (`k3x9-qz7m`), a QR code, and a
+  presenter view for a projector (H hides the results, F goes full screen).
+- **For the person who made it:** close and reopen voting, choose who sees results (as
+  votes come in, after voting, or when voting closes), an optional timer, duplicate,
+  delete. Recognised by a key kept in their browser; no account.
+- **Built to be pleasant:** light and dark themes, keyboard all the way (Enter moves
+  through the form, paste a list to fill the options, ⌘/Ctrl+Enter creates), screen
+  reader labels and announcements, reduced-motion support, phone to projector layouts.
 
-## Tech Stack
+## How it works
 
-* **Frontend:** React with TypeScript (or similar modern JS framework)
-* **Backend:** Go with the Gin framework
-* **Database:** MongoDB
-* **Infrastructure (Primary Target: AWS):**
-    * AWS ECS for container orchestration
-    * AWS S3 + CloudFront for static frontend hosting
-    * AWS Route 53 for DNS management
-    * AWS ACM for SSL/TLS certificates
-    * Terraform for Infrastructure as Code (IaC)
-* **CI/CD:** GitHub Actions
-* **Containerization:** Docker
+```
+browser ── https://instapoll.online ──▶ CloudFront ──▶ S3 (the built frontend)
+        └─ wss://ws.instapoll.online ──▶ API Gateway (WebSocket) ──▶ Lambda ──▶ DynamoDB
+```
 
-## Architecture
+Serverless on AWS: nothing runs (or costs) while nobody votes. One WebSocket per open
+poll carries everything; the service gathers votes into one update for everyone, a few
+times a second at most, so a room of hundreds stays cheap. A cost breaker switches the
+service off if it ever costs too much. Design: [`docs/architecture.md`](docs/architecture.md).
+Running it on AWS: [`infra/README.md`](infra/README.md).
 
-The application is designed with a cloud-native approach, leveraging containerization for scalability and resilience. Backend services handle poll management and voting logic, communicating with the frontend via APIs.
+| | |
+|---|---|
+| `shared/` | the poll model, wire protocol, limits, and the instant-runoff count (used by both sides) |
+| `backend/` | the realtime service (Lambda), its DynamoDB and in-memory stores, retention cleanup, the cost breaker, and a local server |
+| `frontend/` | the React app |
+| `infra/` | the AWS stack (SAM), deploy script, GitHub deploy role |
+| `scripts/` | `dev.mjs` (local development), `e2e.mjs` (end-to-end test in a browser) |
 
-**For detailed architecture diagrams and component descriptions, please see the [Architecture Overview document](./docs/architecture.md).**
+## Develop
 
-## Prerequisites
+Node 26 (`.nvmrc`).
 
-Before you begin, ensure you have the following installed:
+```bash
+npm install
+```
 
-* Go (version 1.21 or later)
-* Node.js (version 18 or later)
-* Docker & Docker Compose
-* AWS CLI (configured with appropriate credentials, if deploying to AWS)
-* Terraform (if managing infrastructure via IaC)
+```bash
+npm run dev            # realtime service on ws://localhost:3001 (in memory) + the app on http://localhost:5173
+```
 
-## Getting Started
+```bash
+npm run dev -- --host  # the same, reachable from a phone on the same Wi-Fi (scan a poll's QR code)
+```
 
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/jessepye/InstaPoll.git
-    cd instapoll
-    ```
+```bash
+npm run check          # lint, types, and every unit test
+```
 
-2.  **Set up Cloud Infrastructure (Optional - for AWS deployment):**
-    * Navigate to the Terraform directory: `cd terraform`
-    * Initialize Terraform: `terraform init`
-    * Review the plan: `terraform plan`
-    * Apply the configuration: `terraform apply`
-    * *Note: Ensure your AWS credentials are configured correctly.*
+```bash
+npm run e2e            # build the app and play a poll from start to finish in Chromium
+```
 
-3.  **Install Dependencies:**
-    * **Frontend:**
-        ```bash
-        cd frontend
-        npm install
-        cd ..
-        ```
-    * **Backend:**
-        ```bash
-        cd backend
-        go mod download
-        cd ..
-        ```
+The DynamoDB store's tests run against [DynamoDB Local](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.html)
+when `DYNAMODB_ENDPOINT` is set (CI does this):
 
-## Development
+```bash
+docker run -p 8000:8000 amazon/dynamodb-local
+```
 
-To run the application locally for development:
+```bash
+DYNAMODB_ENDPOINT=http://localhost:8000 AWS_REGION=us-east-1 AWS_ACCESS_KEY_ID=local AWS_SECRET_ACCESS_KEY=local npm test
+```
 
-1.  **Configure Environment:**
-    * Ensure you have a running MongoDB instance accessible.
-    * Set necessary environment variables for the backend (e.g., database connection string, port). Often done via a `.env` file or system variables.
+`npm run dev` uses DynamoDB Local too when `DYNAMODB_ENDPOINT` is set (it creates the table).
 
-2.  **Start the Backend Server:**
-    ```bash
-    cd backend
-    # Example: Set env vars if needed, then run
-    # export MONGODB_URI="mongodb://localhost:27017"
-    go run main.go
-    ```
-    The backend will typically be available at `http://localhost:8080` (or the configured port).
+## Deploy
 
-3.  **Start the Frontend Development Server:**
-    ```bash
-    cd frontend
-    npm run dev # Or your specific command to start the dev server
-    ```
-    The frontend will usually be available at `http://localhost:3000` (or another port specified by your framework).
+Every merge to `main` deploys (`.github/workflows/deploy.yml` runs `infra/deploy.sh`) once
+the one-time setup in [`infra/README.md`](infra/README.md) is done.
 
-## Testing
+## Privacy
 
-* **Frontend Tests:**
-    ```bash
-    cd frontend
-    npm test # Or your specific test command
-    ```
-* **Backend Tests:**
-    ```bash
-    cd backend
-    go test ./...
-    ```
-
-## Deployment
-
-Deployment to AWS is automated via GitHub Actions (example flow):
-
-1.  Pushing changes to the `main` branch triggers the workflow.
-2.  The workflow typically performs these steps:
-    * Runs linters and tests.
-    * Builds Docker containers for the backend service(s).
-    * Pushes container images to a registry (e.g., AWS ECR).
-    * Builds the frontend application.
-    * Uploads static frontend assets to AWS S3.
-    * Updates the AWS ECS service to deploy the new backend container.
-    * Invalidates the CloudFront cache (if necessary).
-    * *(Note: Requires `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and potentially other secrets configured in GitHub Actions.)*
-
-## Security Considerations
-
-* Utilize AWS IAM roles and least-privilege permissions.
-* Secure S3 buckets with appropriate policies.
-* Configure security headers via CloudFront.
-* Enforce HTTPS/TLS using ACM certificates.
-* Implement robust input validation on the backend.
-* Protect MongoDB with authentication and network rules.
-* Consider rate limiting for public API endpoints.
-
-## Contributing
-
-This is currently a personal project, but suggestions and feedback are welcome. Please feel free to open an issue to discuss potential changes or report bugs.
-
-## Author
-
-* **Jesse Pye** - [GitHub](https://github.com/jessepye)
+No accounts, no tracking, no cookies. A browser keeps a random voter token (one ballot per
+poll) and the keys of polls it made; the service stores only hashes of them. Polls and
+their ballots are deleted 90 days after their last use, or at once when their creator
+deletes them.

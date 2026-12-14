@@ -4,7 +4,7 @@
  * on every surface it sits on, and the results palette (one bar color, the leader in
  * the accent) was checked for color-vision deficiencies in both themes. The theme
  * follows the system unless picked by hand (html[data-theme], set before first paint
- * by index.html). */
+ * by public/theme.js). */
 
 :root {
   --bg: #f5f2eb;
@@ -375,6 +375,8 @@ main {
   padding: 28px 16px 36px;
   color: var(--ink-3);
   font-size: 14px;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .footer a {
@@ -1937,7 +1939,7 @@ main {
 
 .results-head {
   display: flex;
-  align-items: flex-end;
+  align-items: last baseline;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
@@ -2576,6 +2578,7 @@ main {
   z-index: 30;
   display: grid;
   grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
   background: var(--bg);
   overflow: auto;
 }
@@ -2603,6 +2606,17 @@ main {
   }
 }
 
+/* A small phone is a remote, not the big screen: keep the bar to one row. */
+@media (max-width: 420px) {
+  .present-bar {
+    gap: 4px;
+  }
+  .present-back-label,
+  .present-full {
+    display: none;
+  }
+}
+
 .present-main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(240px, 26vw, 400px);
@@ -2615,7 +2629,7 @@ main {
 
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .present-main {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .present-side {
     order: -1;
@@ -2686,7 +2700,8 @@ main {
 }
 
 .present-qr {
-  width: 100%;
+  /* Short laptop screens: keep the link and the counts in view under the code. */
+  width: min(100%, 46vh);
   padding: 6%;
   border-radius: var(--r-xl);
   background: #fff;

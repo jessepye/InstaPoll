@@ -103,8 +103,10 @@ export function normalizeBallot(
   }
 }
 
-export const KIND_LABELS: Record<PollKind, { name: string; verb: string }> = {
-  single: { name: 'Pick one', verb: 'Pick one' },
-  multi: { name: 'Pick any', verb: 'Pick all that apply' },
-  ranked: { name: 'Rank', verb: 'Rank your choices' },
+/** name: the short label in the form; verb: the instruction while voting is open;
+ * noun: what the poll was, once voting has closed. */
+export const KIND_LABELS: Record<PollKind, { name: string; verb: string; noun: string }> = {
+  single: { name: 'Pick one', verb: 'Pick one', noun: 'Single choice' },
+  multi: { name: 'Pick any', verb: 'Pick all that apply', noun: 'Multiple choice' },
+  ranked: { name: 'Rank', verb: 'Rank your choices', noun: 'Ranked choice' },
 }

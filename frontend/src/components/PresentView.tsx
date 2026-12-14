@@ -17,6 +17,9 @@ import { Results } from './Results'
 import { PollState, StatusPill } from './Status'
 import { ThemeToggle } from './ThemeToggle'
 
+// iPhone Safari has no full-screen API for pages, so the button would do nothing there.
+const canFullScreen = typeof document !== 'undefined' && document.fullscreenEnabled !== false
+
 export function PresentView({ id }: { id: string }) {
   const { session, state } = usePoll(id)
   const poll = state?.poll ?? null
@@ -62,8 +65,8 @@ export function PresentView({ id }: { id: string }) {
   return (
     <div className="present">
       <div className="present-bar">
-        <a href={pollPath(id)} className="btn btn-sm btn-ghost" onClick={onLinkClick}>
-          <Icon name="back" />Back
+        <a href={pollPath(id)} className="btn btn-sm btn-ghost" onClick={onLinkClick} aria-label="Back to the poll">
+          <Icon name="back" /><span className="present-back-label">Back</span>
         </a>
         {state && session && <StatusPill state={state} onRetry={() => session.retry()} />}
         <span className="grow" />
@@ -77,12 +80,14 @@ export function PresentView({ id }: { id: string }) {
             <Icon name={showing ? 'eyeOff' : 'eye'} />
           </button>
         )}
-        <button
-          type="button" className="icon-btn" onClick={toggleFull}
-          aria-label={full ? 'Leave full screen' : 'Full screen'} title="Full screen (F)"
-        >
-          <Icon name={full ? 'shrink' : 'expand'} />
-        </button>
+        {canFullScreen && (
+          <button
+            type="button" className="icon-btn present-full" onClick={toggleFull}
+            aria-label={full ? 'Leave full screen' : 'Full screen'} title="Full screen (F)"
+          >
+            <Icon name={full ? 'shrink' : 'expand'} />
+          </button>
+        )}
         <ThemeToggle />
       </div>
 
@@ -94,7 +99,7 @@ export function PresentView({ id }: { id: string }) {
             <>
               <p className="present-kind">
                 <Icon name={KIND_ICONS[poll.kind]} />
-                {KIND_LABELS[poll.kind].verb}
+                {isOpen(poll, now) ? KIND_LABELS[poll.kind].verb : KIND_LABELS[poll.kind].noun}
                 <span aria-hidden="true">·</span>
                 <PollState poll={poll} now={now} />
               </p>

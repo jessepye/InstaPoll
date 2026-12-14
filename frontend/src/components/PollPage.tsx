@@ -137,7 +137,7 @@ function PollCard({ poll, state, session }: { poll: Poll; state: SessionState; s
       <div className="poll-head">
         <span className="kind-tag">
           <Icon name={KIND_ICONS[poll.kind]} />
-          {KIND_LABELS[poll.kind].verb}
+          {open ? KIND_LABELS[poll.kind].verb : KIND_LABELS[poll.kind].noun}
         </span>
         <PollState poll={poll} now={now} />
       </div>
@@ -176,7 +176,7 @@ function PollCard({ poll, state, session }: { poll: Poll; state: SessionState; s
               )}
             </div>
           </div>
-        ) : state.admin ? null : (
+        ) : state.admin || state.results ? null : (
           <p className="closed-note"><Icon name="lock" />Voting has closed.</p>
         )}
 

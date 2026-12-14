@@ -102,7 +102,7 @@ function Preview({ form }: { form: FormState }) {
             ? <RankVote poll={poll} ranking={[]} onChange={() => {}} />
             : <ChoiceVote poll={poll} selected={[]} onChange={() => {}} name="preview" />}
           <div className="vote-actions">
-            <span className="btn btn-primary btn-lg" style={{ opacity: 0.5 }}>Vote</span>
+            <button type="button" className="btn btn-primary btn-lg" disabled>Vote</button>
           </div>
         </div>
       </div>
