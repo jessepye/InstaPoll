@@ -1,12 +1,31 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>InstaPoll</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>InstaPoll: live polls in seconds, no sign-up</title>
+    <meta name="description" content="Make a poll in seconds, share the link or QR code, and watch the answers arrive live. Pick one, pick any, or rank the choices with instant runoff. No sign-up." />
+    <link rel="canonical" href="https://instapoll.online/" />
+    <meta name="theme-color" content="#F5F2EB" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131217" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="InstaPoll" />
+    <meta property="og:title" content="InstaPoll: ask the room" />
+    <meta property="og:description" content="Live polls in seconds. Share a link or QR code and watch the answers arrive. Pick one, pick any, or rank the choices. No sign-up." />
+    <meta property="og:url" content="https://instapoll.online/" />
+    <meta property="og:image" content="https://instapoll.online/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="InstaPoll: a live poll with its results" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script src="/theme.js"></script>
   </head>
   <body>
-    <h1>InstaPoll</h1>
-    <p>Welcome to InstaPoll, the easiest way to create and share polls with your friends.</p>
+    <div id="root"></div>
+    <noscript>InstaPoll needs JavaScript to run polls live.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
